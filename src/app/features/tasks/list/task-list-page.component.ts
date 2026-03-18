@@ -1,6 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subject, debounceTime, distinctUntilChanged, map } from 'rxjs';
 
 import { TaskApiService } from '../../../core/services/task-api.service';
 
@@ -12,6 +14,8 @@ import { TaskApiService } from '../../../core/services/task-api.service';
 })
 export class TaskListPageComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly textSearchChanges = new Subject<string>();
   protected readonly api = inject(TaskApiService);
 
   protected searchMode: 'text' | 'filters' = 'filters';
@@ -30,19 +34,27 @@ export class TaskListPageComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    this.textSearchChanges
+      .pipe(
+        map((value) => value.trim()),
+        debounceTime(300),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((text) => {
+        if (this.searchMode !== 'text') {
+          return;
+        }
+        this.page = 0;
+        void this.performTextSearch(text);
+      });
+
     void this.loadTasks();
   }
 
   protected async loadTasks(): Promise<void> {
     if (this.searchMode === 'text') {
-      const text = this.textSearch.trim();
-      if (!text) {
-        this.api.tasks.set([]);
-        this.api.feedback.set('Informe um texto para buscar.');
-        return;
-      }
-      await this.api.searchTasksByText(text, this.page, this.size);
-      this.page = this.api.tasksCurrentPage();
+      await this.performTextSearch(this.textSearch.trim());
       return;
     }
 
@@ -67,6 +79,14 @@ export class TaskListPageComponent implements OnInit {
   protected setMode(mode: 'text' | 'filters'): void {
     this.searchMode = mode;
     this.page = 0;
+    if (mode === 'text') {
+      this.textSearchChanges.next(this.textSearch);
+    }
+  }
+
+  protected onTextSearchChange(value: string): void {
+    this.textSearch = value;
+    this.textSearchChanges.next(value);
   }
 
   protected async search(): Promise<void> {
@@ -89,5 +109,19 @@ export class TaskListPageComponent implements OnInit {
 
   protected async editTask(id: number): Promise<void> {
     await this.router.navigate(['/tasks/edit', id]);
+  }
+
+  private async performTextSearch(text: string): Promise<void> {
+    if (!text) {
+      this.api.tasks.set([]);
+      this.api.tasksCurrentPage.set(0);
+      this.api.tasksTotal.set(0);
+      this.api.tasksTotalPages.set(0);
+      this.api.feedback.set('Informe um texto para buscar.');
+      return;
+    }
+
+    await this.api.searchTasksByText(text, this.page, this.size);
+    this.page = this.api.tasksCurrentPage();
   }
 }

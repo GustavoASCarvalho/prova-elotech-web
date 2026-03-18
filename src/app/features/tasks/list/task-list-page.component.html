@@ -40,7 +40,7 @@
     </div>
 
     @if (searchMode === 'text') {
-      <div class="grid gap-2 sm:grid-cols-[1fr_auto]">
+      <div class="grid gap-2">
         <div>
           <label
             for="taskTextSearch"
@@ -50,20 +50,11 @@
           <input
             id="taskTextSearch"
             [(ngModel)]="textSearch"
+            (ngModelChange)="onTextSearchChange($event)"
             [ngModelOptions]="{ standalone: true }"
             placeholder="Buscar por titulo ou descricao"
             class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
           />
-        </div>
-        <div class="flex items-end">
-          <button
-            type="button"
-            (click)="search()"
-            [disabled]="api.loading()"
-            class="w-full rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
-          >
-            Buscar texto
-          </button>
         </div>
       </div>
     } @else {
