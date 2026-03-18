@@ -1,0 +1,43 @@
+<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+  <h2 class="text-lg font-semibold text-slate-900">Editar projeto #{{ projectId }}</h2>
+  <p class="mt-1 text-sm text-slate-500">Altere os dados e salve</p>
+
+  <form (ngSubmit)="submit()" class="mt-4 grid gap-3 rounded-lg bg-slate-50 p-4">
+    <div>
+      <label
+        for="projectEditName"
+        class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+        >Nome</label
+      >
+      <input
+        id="projectEditName"
+        [(ngModel)]="form.name"
+        name="name"
+        required
+        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+      />
+    </div>
+
+    <div>
+      <label
+        for="projectEditDescription"
+        class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+        >Descricao</label
+      >
+      <textarea
+        id="projectEditDescription"
+        [(ngModel)]="form.description"
+        name="description"
+        rows="3"
+        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+      ></textarea>
+    </div>
+
+    <button
+      [disabled]="api.loading()"
+      class="w-full rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+    >
+      Salvar alteracoes
+    </button>
+  </form>
+</section>

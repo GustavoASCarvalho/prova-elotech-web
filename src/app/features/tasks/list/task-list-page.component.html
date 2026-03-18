@@ -1,0 +1,282 @@
+<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+  <div class="mb-5 flex items-start justify-between">
+    <div>
+      <h2 class="text-lg font-semibold text-slate-900">Lista de tarefas</h2>
+      <p class="mt-1 text-sm text-slate-500">Use filtros completos ou busca textual</p>
+    </div>
+    <button
+      (click)="loadTasks()"
+      [disabled]="api.loading()"
+      class="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+    >
+      Atualizar
+    </button>
+  </div>
+
+  <div class="mb-4 rounded-lg bg-slate-50 p-3">
+    <div class="mb-3 flex gap-2">
+      <button
+        type="button"
+        (click)="setMode('filters')"
+        [class]="
+          searchMode === 'filters'
+            ? 'rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white'
+            : 'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700'
+        "
+      >
+        Buscar por filtros
+      </button>
+      <button
+        type="button"
+        (click)="setMode('text')"
+        [class]="
+          searchMode === 'text'
+            ? 'rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white'
+            : 'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700'
+        "
+      >
+        Busca textual
+      </button>
+    </div>
+
+    @if (searchMode === 'text') {
+      <div class="grid gap-2 sm:grid-cols-[1fr_auto]">
+        <div>
+          <label
+            for="taskTextSearch"
+            class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+            >Texto</label
+          >
+          <input
+            id="taskTextSearch"
+            [(ngModel)]="textSearch"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Buscar por titulo ou descricao"
+            class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          />
+        </div>
+        <div class="flex items-end">
+          <button
+            type="button"
+            (click)="search()"
+            [disabled]="api.loading()"
+            class="w-full rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+          >
+            Buscar texto
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="grid gap-2 sm:grid-cols-4">
+        <div>
+          <label
+            for="taskListStatus"
+            class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+            >Status</label
+          >
+          <select
+            id="taskListStatus"
+            [(ngModel)]="filters.status"
+            [ngModelOptions]="{ standalone: true }"
+            class="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+          >
+            <option value="">Todos</option>
+            @for (status of api.statusOptions; track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label
+            for="taskListPriority"
+            class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+            >Prioridade</label
+          >
+          <select
+            id="taskListPriority"
+            [(ngModel)]="filters.priority"
+            [ngModelOptions]="{ standalone: true }"
+            class="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+          >
+            <option value="">Todas</option>
+            @for (priority of api.priorityOptions; track priority) {
+              <option [value]="priority">{{ priority }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label
+            for="taskListAssignee"
+            class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+            >Assignee ID</label
+          >
+          <input
+            id="taskListAssignee"
+            [(ngModel)]="filters.assigneeId"
+            [ngModelOptions]="{ standalone: true }"
+            type="number"
+            placeholder="Opcional"
+            class="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+          />
+        </div>
+
+        <div>
+          <label
+            for="taskListSortBy"
+            class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+            >Ordenar por</label
+          >
+          <select
+            id="taskListSortBy"
+            [(ngModel)]="filters.sortBy"
+            [ngModelOptions]="{ standalone: true }"
+            class="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+          >
+            <option value="deadline">deadline</option>
+            <option value="priority">priority</option>
+            <option value="status">status</option>
+            <option value="title">title</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            for="taskListSortDir"
+            class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+            >Direcao</label
+          >
+          <select
+            id="taskListSortDir"
+            [(ngModel)]="filters.sortDir"
+            [ngModelOptions]="{ standalone: true }"
+            class="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+          >
+            <option value="asc">asc</option>
+            <option value="desc">desc</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            for="taskListDeadlineFrom"
+            class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+            >Deadline de</label
+          >
+          <input
+            id="taskListDeadlineFrom"
+            [(ngModel)]="filters.deadlineFrom"
+            [ngModelOptions]="{ standalone: true }"
+            type="datetime-local"
+            class="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+          />
+        </div>
+
+        <div>
+          <label
+            for="taskListDeadlineTo"
+            class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+            >Deadline ate</label
+          >
+          <input
+            id="taskListDeadlineTo"
+            [(ngModel)]="filters.deadlineTo"
+            [ngModelOptions]="{ standalone: true }"
+            type="datetime-local"
+            class="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+          />
+        </div>
+
+        <div class="flex items-end">
+          <button
+            type="button"
+            (click)="search()"
+            [disabled]="api.loading()"
+            class="w-full rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+          >
+            Buscar filtros
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="overflow-x-auto rounded-lg border border-slate-200">
+    <table class="min-w-full divide-y divide-slate-200 text-sm">
+      <thead class="bg-slate-50">
+        <tr>
+          <th class="px-3 py-2 text-left font-medium text-slate-600">ID</th>
+          <th class="px-3 py-2 text-left font-medium text-slate-600">Titulo</th>
+          <th class="px-3 py-2 text-left font-medium text-slate-600">Status</th>
+          <th class="px-3 py-2 text-left font-medium text-slate-600">Prioridade</th>
+          <th class="px-3 py-2 text-left font-medium text-slate-600">Projeto</th>
+          <th class="px-3 py-2 text-left font-medium text-slate-600">Acao</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 bg-white">
+        @for (task of api.tasks(); track task.id) {
+          <tr>
+            <td class="px-3 py-2 text-slate-700">{{ task.id }}</td>
+            <td class="px-3 py-2 text-slate-900">{{ task.title }}</td>
+            <td class="px-3 py-2 text-slate-700">{{ task.status }}</td>
+            <td class="px-3 py-2 text-slate-700">{{ task.priority }}</td>
+            <td class="px-3 py-2 text-slate-700">{{ task.projectId }}</td>
+            <td class="px-3 py-2">
+              <button
+                type="button"
+                (click)="editTask(task.id)"
+                class="rounded-md border border-slate-300 px-2 py-1 text-xs text-slate-700 hover:bg-slate-50"
+              >
+                Editar
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="px-3 py-4 text-center text-xs text-slate-500">
+              Nenhuma tarefa carregada.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+    <p>
+      Pagina {{ api.tasksCurrentPage() + 1 }} de {{ api.tasksTotalPages() || 1 }} | Total:
+      {{ api.tasksTotal() }}
+    </p>
+    <div class="flex items-center gap-2">
+      <label for="taskPageSize">Tamanho</label>
+      <select
+        id="taskPageSize"
+        [(ngModel)]="size"
+        [ngModelOptions]="{ standalone: true }"
+        (change)="changePageSize()"
+        class="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
+      >
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+      </select>
+      <button
+        type="button"
+        (click)="goToPage(page - 1)"
+        [disabled]="page <= 0 || api.loading()"
+        class="rounded-md border border-slate-300 px-2 py-1 disabled:opacity-50"
+      >
+        Anterior
+      </button>
+      <button
+        type="button"
+        (click)="goToPage(page + 1)"
+        [disabled]="page + 1 >= api.tasksTotalPages() || api.loading()"
+        class="rounded-md border border-slate-300 px-2 py-1 disabled:opacity-50"
+      >
+        Proxima
+      </button>
+    </div>
+  </div>
+</section>

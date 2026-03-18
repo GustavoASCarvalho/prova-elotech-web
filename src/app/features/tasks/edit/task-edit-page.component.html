@@ -1,0 +1,131 @@
+<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+  <h2 class="text-lg font-semibold text-slate-900">Editar tarefa #{{ taskId }}</h2>
+  <p class="mt-1 text-sm text-slate-500">Altere os dados e salve</p>
+
+  <form (ngSubmit)="submit()" class="mt-4 grid gap-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <label
+        for="taskEditTitle"
+        class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+        >Titulo</label
+      >
+      <input
+        id="taskEditTitle"
+        [(ngModel)]="form.title"
+        name="title"
+        required
+        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+      />
+    </div>
+
+    <div class="sm:col-span-2">
+      <label
+        for="taskEditDescription"
+        class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+        >Descricao</label
+      >
+      <textarea
+        id="taskEditDescription"
+        [(ngModel)]="form.description"
+        name="description"
+        rows="2"
+        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+      ></textarea>
+    </div>
+
+    <div>
+      <label
+        for="taskEditProject"
+        class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+        >Projeto</label
+      >
+      <select
+        id="taskEditProject"
+        [(ngModel)]="form.projectId"
+        name="projectId"
+        required
+        class="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+      >
+        <option value="" disabled>Selecione um projeto</option>
+        @for (project of api.projects(); track project.id) {
+          <option [value]="project.id">{{ project.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label
+        for="taskEditAssignee"
+        class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+        >Assignee ID</label
+      >
+      <input
+        id="taskEditAssignee"
+        [(ngModel)]="form.assigneeId"
+        name="assigneeId"
+        type="number"
+        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+      />
+    </div>
+
+    <div>
+      <label
+        for="taskEditStatus"
+        class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+        >Status</label
+      >
+      <select
+        id="taskEditStatus"
+        [(ngModel)]="form.status"
+        name="status"
+        class="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+      >
+        @for (status of api.statusOptions; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label
+        for="taskEditPriority"
+        class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+        >Prioridade</label
+      >
+      <select
+        id="taskEditPriority"
+        [(ngModel)]="form.priority"
+        name="priority"
+        class="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
+      >
+        @for (priority of api.priorityOptions; track priority) {
+          <option [value]="priority">{{ priority }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="sm:col-span-2">
+      <label
+        for="taskEditDeadline"
+        class="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500"
+        >Prazo</label
+      >
+      <input
+        id="taskEditDeadline"
+        [(ngModel)]="form.deadline"
+        name="deadline"
+        type="datetime-local"
+        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+      />
+    </div>
+
+    <div class="sm:col-span-2">
+      <button
+        [disabled]="api.loading()"
+        class="w-full rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+      >
+        Salvar alteracoes
+      </button>
+    </div>
+  </form>
+</section>
